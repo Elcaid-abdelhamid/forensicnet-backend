@@ -2,19 +2,26 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Dépendances système minimales
-RUN apt-get update && apt-get install -y --no-install-recommends \\
-    libglib2.0-0 libsm6 libxrender1 libxext6 \\
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    libsm6 \
+    libxrender1 \
+    libxext6 \
     && rm -rf /var/lib/apt/lists/*
 
+# Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy project files
 COPY . .
 
-# Dossier pour le modèle
+# Create model directory
 RUN mkdir -p model
 
-EXPOSE 5000
+# HuggingFace Spaces port
+EXPOSE 7860
 
-CMD gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 120 app:app
+# Start server
+CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--workers", "1", "--timeout", "120", "app:app"]
