@@ -257,7 +257,10 @@ def load_model():
 
     MODEL = ForensicNetV2().to(DEVICE)
 
-    MODEL.load_state_dict(ckpt["model_state"])
+    MODEL.load_state_dict(
+    ckpt["model_state"],
+    strict=False
+    )
 
     MODEL.eval()
 
